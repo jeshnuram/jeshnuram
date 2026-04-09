@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Clinical Decision Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .textarea-field {
+            width: 100%;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            color: white;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            min-height: 80px;
+        }
+        .textarea-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px var(--glow);
+        }
+        
+        /* Chatbot Styles */
+        .chatbot-widget {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 350px;
+            background: var(--surface-color);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 100;
+        }
+        .chatbot-header {
+            background: var(--primary-color);
+            padding: 1rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        .chatbot-body {
+            height: 300px;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chatbot-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 0.5rem;
+        }
+        .chat-msg {
+            max-width: 80%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .chat-ai {
+            background: rgba(59, 130, 246, 0.1);
+            align-self: flex-start;
+            border-left: 3px solid var(--primary-color);
+        }
+        .chat-user {
+            background: rgba(255, 255, 255, 0.1);
+            align-self: flex-end;
+            border-right: 3px solid white;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <i data-lucide="stethoscope" style="color: #3b82f6; width: 32px; height: 32px;"></i>
+            <h1>AI Clinical Decision Support</h1>
+        </header>
+
+        <!-- Input Panel -->
+        <div class="card" style="grid-column: 1 / 2;">
+            <h2 style="display:flex; align-items:center; gap:0.5rem;"><i data-lucide="activity"></i> Patient Data</h2>
+            <form id="patientForm">
+                
+                <div class="form-group">
+                    <label>Symptoms (Structured Checklist)</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-label"><input type="checkbox" id="sym_fever"><span>Fever</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_cough"><span>Cough</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_fatigue"><span>Fatigue</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_headache"><span>Headache</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_sob"><span>Shortness Breath</span></label>
+                        <label class="checkbox-label"><input type="checkbox" id="sym_chest_pain"><span>Chest Pain</span></label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Medical History & Allergies (Unstructured Text)</label>
+                    <textarea id="med_history" class="textarea-field" placeholder="e.g. History of asthma, allergic to penicillin..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Vital Signs</label>
+                    <div class="input-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                        <div>
+                            <label>Temp (°C)</label>
+                            <input type="number" step="0.1" id="vit_temp" class="input-field" value="37.0">
+                        </div>
+                        <div>
+                            <label>BP Sys/Dia</label>
+                            <div style="display:flex;gap:0.25rem;">
+                                <input type="number" id="vit_sys" class="input-field" value="120" style="padding:0.5rem">
+                                <input type="number" id="vit_dia" class="input-field" value="80" style="padding:0.5rem">
+                            </div>
+                        </div>
+                        <div>
+                            <label>Heart Rate</label>
+                            <input type="number" id="vit_hr" class="input-field" value="75">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Lab Tests & Imaging Reports (Unstructured NLP Processing)</label>
+                    <textarea id="lab_reports" class="textarea-field" placeholder="e.g. Chest X-ray indicates broken ribs. High WBC count..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">Run AI Diagnosis</button>
+            </form>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="card" style="grid-column: 2 / 3;">
+            <h2 style="display:flex; align-items:center; gap:0.5rem;"><i data-lucide="dna"></i> AI Diagnostics Engine</h2>
+            
+            <div id="output-panel">
+                <div class="empty-state" id="empty-state">
+                    <i data-lucide="brain-circuit" style="width: 48px; height: 48px; opacity: 0.5;"></i>
+                    <p style="margin-top: 1rem;">Awaiting Structured & Unstructured Data</p>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem; opacity:0.7">Our NLP engine will analyze text, vitals, and checklists.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chatbot Assistant Widget -->
+    <div class="chatbot-widget">
+        <div class="chatbot-header" id="chatbot-toggle">
+            <span style="display:flex; gap: 0.5rem"><i data-lucide="bot"></i> AI Symptom Collector</span>
+            <i data-lucide="chevron-up" id="chatbot-icon"></i>
+        </div>
+        <div id="chatbot-content" style="display: none;">
+            <div class="chatbot-body" id="chatbot-messages">
+                <div class="chat-msg chat-ai">Hello Doctor. I am the AI collector. You can dictate symptoms here and I will parse them.</div>
+            </div>
+            <div class="chatbot-input-area">
+                <input type="text" id="chatbot-input" class="input-field" placeholder="Type symptoms..." style="font-size:0.875rem; padding:0.5rem;">
+                <button id="chatbot-send" style="background:var(--primary-color); border:none; border-radius:0.5rem; padding:0.5rem; color:white; cursor:pointer"><i data-lucide="send" style="width: 16px; height: 16px"></i></button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
